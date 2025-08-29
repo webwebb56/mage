@@ -1,8 +1,7 @@
 [workspace]
 members = [
-    "mage-core",
+    "mage-core", 
     "mage-cli",
-    "mage-ffi",
 ]
 
 resolver = "2"
@@ -40,9 +39,9 @@ nalgebra = "0.32"
 parquet = "53.0"
 arrow = "53.0"
 
-# Machine learning
-smartcore = { version = "0.3", features = ["serde"] }
-ort = { version = "2.0", features = ["cuda", "tensorrt"] }
+# Machine learning (using stable versions)
+# smartcore = { version = "0.3", features = ["serde"] }
+# ort = { version = "1.16", features = ["cuda", "tensorrt"] }
 
 # Performance
 rayon = "1.8"

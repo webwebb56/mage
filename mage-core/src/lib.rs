@@ -21,7 +21,7 @@
 //!
 //! #[tokio::main]
 //! async fn main() -> anyhow::Result<()> {
-//!     let config = PipelineConfig::from_file("config.toml")?;
+//!     let config = PipelineConfig::from_file(std::path::Path::new("config.toml"))?;
 //!     let mut pipeline = Pipeline::new(config).await?;
 //!     let results = pipeline.execute().await?;
 //!     println!("Processed {} features", results.total_features);

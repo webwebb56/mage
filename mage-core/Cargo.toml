@@ -16,6 +16,7 @@ categories.workspace = true
 anyhow.workspace = true
 tokio.workspace = true
 log.workspace = true
+env_logger.workspace = true
 
 # Serialization
 serde.workspace = true
@@ -32,9 +33,9 @@ nalgebra.workspace = true
 parquet.workspace = true
 arrow.workspace = true
 
-# Machine learning
-smartcore.workspace = true
-ort.workspace = true
+# Machine learning (temporarily disabled for stable build)
+# smartcore.workspace = true
+# ort.workspace = true
 
 # Performance
 rayon.workspace = true
@@ -54,15 +55,8 @@ tempfile.workspace = true
 criterion.workspace = true
 tempfile.workspace = true
 
-[[bench]]
-name = "ml_pipeline"
-harness = false
-
-[[bench]]
-name = "fdr_calculation"
-harness = false
 
 [features]
-default = ["simd", "gpu"]
+default = ["simd"]
 simd = []
-gpu = ["ort/cuda", "ort/tensorrt"]
+# gpu = ["ort/cuda", "ort/tensorrt"]

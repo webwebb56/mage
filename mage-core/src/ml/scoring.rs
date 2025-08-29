@@ -88,7 +88,8 @@ impl MLScorer {
         
         // Score with ensemble or fallback
         let scoring_results = if let Some(ensemble) = &mut self.ensemble {
-            self.score_with_ensemble(ensemble, &ml_features).await?
+            let results = Self::score_with_ensemble_static(&self.config, ensemble, &ml_features).await?;
+            results
         } else if self.config.enable_fallback {
             self.score_with_fallback(&features)?
         } else {
@@ -109,9 +110,9 @@ impl MLScorer {
         Ok(scored_features)
     }
     
-    /// Score with ML ensemble
-    async fn score_with_ensemble(
-        &self,
+    /// Score with ML ensemble (static version)
+    async fn score_with_ensemble_static(
+        config: &ScoringConfig,
         ensemble: &mut ModelEnsemble,
         ml_features: &[MLFeatures],
     ) -> MageResult<Vec<ScoringResult>> {
@@ -121,8 +122,8 @@ impl MLScorer {
         let mut results = Vec::new();
         
         for (primary, secondary) in primary_scores.into_iter().zip(secondary_scores) {
-            let discriminative_score = primary * self.config.primary_model_weight 
-                + secondary * self.config.secondary_model_weight;
+            let discriminative_score = primary * config.primary_model_weight 
+                + secondary * config.secondary_model_weight;
             
             let confidence = (primary + secondary) / 2.0;
             

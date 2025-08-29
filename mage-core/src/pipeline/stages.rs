@@ -99,7 +99,7 @@ impl StageTracker {
     /// Start tracking a new stage
     pub fn start_stage(&mut self, stage: PipelineStage) {
         // Complete previous stage if any
-        if let Some(current) = self.current_stage.take() {
+        if let Some(_current) = self.current_stage.take() {
             self.complete_current_stage(false, Some("Stage interrupted by new stage".to_string()));
         }
         

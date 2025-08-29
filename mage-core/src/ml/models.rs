@@ -80,7 +80,7 @@ impl ModelEnsemble {
 /// Trait for ML models
 pub trait MLModel: Send + Sync {
     /// Score batch of features
-    fn score_batch(&mut self, features: &[MLFeatures]) -> impl std::future::Future<Output = MageResult<Vec<f64>>> + Send;
+    fn score_batch(&mut self, features: &[MLFeatures]) -> std::pin::Pin<Box<dyn std::future::Future<Output = MageResult<Vec<f64>>> + Send + '_>>;
     
     /// Get model type
     fn model_type(&self) -> ModelType;
@@ -113,32 +113,37 @@ impl MockModel {
 }
 
 impl MLModel for MockModel {
-    async fn score_batch(&mut self, features: &[MLFeatures]) -> MageResult<Vec<f64>> {
-        let mut scores = Vec::new();
+    fn score_batch(&mut self, features: &[MLFeatures]) -> std::pin::Pin<Box<dyn std::future::Future<Output = MageResult<Vec<f64>>> + Send + '_>> {
+        let features_vec = features.to_vec();
+        let model_type = self.model_type.clone();
         
-        for (i, feature) in features.iter().enumerate() {
-            // Mock scoring based on feature vector
-            let base_score = if feature.feature_vector.is_empty() {
-                0.5
-            } else {
-                // Simple scoring based on feature values
-                let sum: f32 = feature.feature_vector.iter().sum();
-                let avg = sum / feature.feature_vector.len() as f32;
-                avg.clamp(0.0, 1.0) as f64
-            };
+        Box::pin(async move {
+            let mut scores = Vec::new();
             
-            // Add some variation based on model type
-            let score = match self.model_type {
-                ModelType::NeuralNetwork => (base_score + 0.1 + (i as f64 * 0.01)).min(1.0),
-                ModelType::XGBoost => (base_score + 0.05 + (i as f64 * 0.005)).min(1.0),
-                ModelType::LightGBM => (base_score + 0.08 + (i as f64 * 0.008)).min(1.0),
-                ModelType::RandomForest => (base_score + 0.03 + (i as f64 * 0.003)).min(1.0),
-            };
+            for (i, feature) in features_vec.iter().enumerate() {
+                // Mock scoring based on feature vector
+                let base_score = if feature.feature_vector.is_empty() {
+                    0.5
+                } else {
+                    // Simple scoring based on feature values
+                    let sum: f32 = feature.feature_vector.iter().sum();
+                    let avg = sum / feature.feature_vector.len() as f32;
+                    avg.clamp(0.0, 1.0) as f64
+                };
+                
+                // Add some variation based on model type
+                let score = match model_type {
+                    ModelType::NeuralNetwork => (base_score + 0.1 + (i as f64 * 0.01)).min(1.0),
+                    ModelType::XGBoost => (base_score + 0.05 + (i as f64 * 0.005)).min(1.0),
+                    ModelType::LightGBM => (base_score + 0.08 + (i as f64 * 0.008)).min(1.0),
+                    ModelType::RandomForest => (base_score + 0.03 + (i as f64 * 0.003)).min(1.0),
+                };
+                
+                scores.push(score);
+            }
             
-            scores.push(score);
-        }
-        
-        Ok(scores)
+            Ok(scores)
+        })
     }
     
     fn model_type(&self) -> ModelType {

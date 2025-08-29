@@ -7,6 +7,9 @@ use std::fmt;
 /// Result type alias for Mage operations
 pub type Result<T> = std::result::Result<T, MageError>;
 
+/// Alternative result type alias for compatibility
+pub type MageResult<T> = std::result::Result<T, MageError>;
+
 /// Comprehensive error types for Mage operations
 #[derive(Debug)]
 pub enum MageError {
@@ -89,6 +92,18 @@ impl From<rmp_serde::encode::Error> for MageError {
 
 impl From<rmp_serde::decode::Error> for MageError {
     fn from(err: rmp_serde::decode::Error) -> Self {
+        MageError::Serialization(err.to_string())
+    }
+}
+
+impl From<toml::de::Error> for MageError {
+    fn from(err: toml::de::Error) -> Self {
+        MageError::Serialization(err.to_string())
+    }
+}
+
+impl From<toml::ser::Error> for MageError {
+    fn from(err: toml::ser::Error) -> Self {
         MageError::Serialization(err.to_string())
     }
 }
