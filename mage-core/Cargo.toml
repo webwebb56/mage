@@ -1,0 +1,68 @@
+[package]
+name = "mage-core"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+edition.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+description = "Core search engine library for Mage DIA proteomics"
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+# Async and error handling
+anyhow.workspace = true
+tokio.workspace = true
+log.workspace = true
+
+# Serialization
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+rmp-serde.workspace = true
+bincode.workspace = true
+
+# Numerical computing
+ndarray.workspace = true
+nalgebra.workspace = true
+
+# Data formats
+parquet.workspace = true
+arrow.workspace = true
+
+# Machine learning
+smartcore.workspace = true
+ort.workspace = true
+
+# Performance
+rayon.workspace = true
+fastrand.workspace = true
+
+# Cryptography
+sha2.workspace = true
+
+# System utilities  
+hostname.workspace = true
+num_cpus.workspace = true
+
+# File I/O
+tempfile.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+tempfile.workspace = true
+
+[[bench]]
+name = "ml_pipeline"
+harness = false
+
+[[bench]]
+name = "fdr_calculation"
+harness = false
+
+[features]
+default = ["simd", "gpu"]
+simd = []
+gpu = ["ort/cuda", "ort/tensorrt"]

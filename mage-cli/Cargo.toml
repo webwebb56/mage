@@ -1,0 +1,44 @@
+[package]
+name = "mage-cli"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+edition.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Command-line interface for Mage DIA proteomics search engine"
+keywords.workspace = true
+categories.workspace = true
+
+[[bin]]
+name = "mage"
+path = "src/main.rs"
+
+[dependencies]
+# Core Mage functionality
+mage-core = { path = "../mage-core" }
+
+# CLI framework
+clap.workspace = true
+
+# Async runtime
+tokio.workspace = true
+
+# Logging and configuration
+log.workspace = true
+env_logger.workspace = true
+toml.workspace = true
+
+# Error handling
+anyhow.workspace = true
+
+# Serialization
+serde.workspace = true
+serde_json.workspace = true
+
+# Performance monitoring
+num_cpus.workspace = true
+
+[features]
+default = ["color"]
+color = ["clap/color"]
